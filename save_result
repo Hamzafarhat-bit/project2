@@ -1,0 +1,23 @@
+<?php
+header('Content-Type: application/json');
+include 'db.php';
+
+// Get POST data
+$data = json_decode(file_get_contents("php://input"), true);
+$userId = $data['userId'] ?? 0;
+$score = $data['score'] ?? 0;
+
+if (!$userId || !$score) {
+    echo json_encode(['status' => 'error', 'message' => 'Missing fields']);
+    exit;
+}
+
+// Insert score
+$stmt = $conn->prepare("INSERT INTO results (user_id, score) VALUES (?, ?)");
+$stmt->bind_param("ii", $userId, $score);
+if ($stmt->execute()) {
+    echo json_encode(['status' => 'success', 'message' => 'Score saved']);
+} else {
+    echo json_encode(['status' => 'error', 'message' => 'Database error']);
+}
+?>
